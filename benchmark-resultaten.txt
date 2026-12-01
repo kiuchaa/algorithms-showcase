@@ -1,0 +1,26 @@
+Gemeten op MacBook Pro M2P, 30 november 2026
+
+=== LIJSTEN (ms, mediaan van 7 runs) ===
+
+DynamicArrayList
+operatie (n keer)                   n=1k       n=10k      n=100k
+add achteraan                      0.037       0.268       1.053
+add vooraan                        0.077       3.923     431.941
+get(i) voor elke i                 0.029       0.067       0.126
+iterator (for-each)                0.042       0.133       0.204
+remove(0) tot leeg                 0.104       3.906     427.608
+
+DoublyLinkedList
+operatie (n keer)                   n=1k       n=10k      n=100k
+add achteraan                      0.036       0.348       0.737
+add vooraan                        0.034       0.336       0.888
+get(i) voor elke i                 0.532      42.908    4388.405
+iterator (for-each)                0.041       0.407       0.338
+remove(0) tot leeg                 0.073       0.655       1.181
+
+=== BINARY SEARCH (ns per zoekactie) ===
+scenario                                  n=1k       n=10k      n=100k
+binary best case (midden)                    5           4           4
+binary worst case (niet gevonden)           10          17          21
+lineair worst case (niet gevonden)         395        3140       29953
+binary op DoublyLinkedList (worst)        1493       17145      174541
