@@ -1,12 +1,15 @@
 package nl.han.adp.bench;
 
 import java.util.Arrays;
+import java.util.Random;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import nl.han.adp.lists.DoublyLinkedList;
 import nl.han.adp.lists.DynamicArrayList;
 import nl.han.adp.lists.MyList;
+import nl.han.adp.queue.MyPriorityQueue;
 import nl.han.adp.search.BinarySearch;
+import nl.han.adp.sort.Sorting;
 
 public class Benchmark {
 
@@ -21,6 +24,73 @@ public class Benchmark {
         System.out.println();
         System.out.println("=== BINARY SEARCH (ns per zoekactie) ===");
         benchmarkSearch();
+
+        System.out.println();
+        System.out.println("=== PRIORITY QUEUE (ms, mediaan van " + RUNS + " runs) ===");
+        benchmarkPriorityQueue();
+
+        System.out.println();
+        System.out.println("=== SORTEREN (ms, mediaan van " + RUNS + " runs) ===");
+        benchmarkSort();
+    }
+
+    private static void benchmarkPriorityQueue() {
+        System.out.printf("%-28s%12s%12s%12s%n", "operatie (n keer)", "n=1k", "n=10k", "n=100k");
+
+        // oplopend: nieuwe waarde is nooit kleiner dan de ouder, dus geen sift up
+        row("add oplopend (best)", n -> () -> {
+            MyPriorityQueue<Integer> pq = new MyPriorityQueue<>();
+            for (int i = 0; i < n; i++) pq.add(i);
+        });
+        // aflopend: elke waarde is een nieuw minimum en stijgt tot de wortel
+        row("add aflopend (worst)", n -> () -> {
+            MyPriorityQueue<Integer> pq = new MyPriorityQueue<>();
+            for (int i = n; i > 0; i--) pq.add(i);
+        });
+        // alles gelijk: het laatste element blijft na poll meteen bovenaan staan
+        row("poll alles gelijk (best)", n -> () -> {
+            MyPriorityQueue<Integer> pq = new MyPriorityQueue<>();
+            for (int i = 0; i < n; i++) pq.add(7);
+            while (!pq.isEmpty()) blackhole(pq.poll());
+        });
+        // oplopend: het laatste element is het grootste en zakt tot onderaan
+        row("poll oplopend (worst)", n -> () -> {
+            MyPriorityQueue<Integer> pq = new MyPriorityQueue<>();
+            for (int i = 0; i < n; i++) pq.add(i);
+            while (!pq.isEmpty()) blackhole(pq.poll());
+        });
+    }
+
+    private static void benchmarkSort() {
+        System.out.printf("%-28s%12s%12s%12s%n", "scenario", "n=1k", "n=10k", "n=100k");
+        sortRows("al gesorteerd", n -> {
+            Integer[] arr = new Integer[n];
+            for (int i = 0; i < n; i++) arr[i] = i;
+            return arr;
+        });
+        sortRows("omgekeerd", n -> {
+            Integer[] arr = new Integer[n];
+            for (int i = 0; i < n; i++) arr[i] = n - i;
+            return arr;
+        });
+        sortRows("random", n -> {
+            Random random = new Random(1234);
+            Integer[] arr = new Integer[n];
+            for (int i = 0; i < n; i++) arr[i] = random.nextInt();
+            return arr;
+        });
+    }
+
+    // elke run sorteert een verse kopie, anders is alles na de eerste run al gesorteerd
+    private static void sortRows(String scenario, IntFunction<Integer[]> data) {
+        row("merge " + scenario, n -> {
+            Integer[] arr = data.apply(n);
+            return () -> Sorting.mergeSort(arr.clone());
+        });
+        row("insertion " + scenario, n -> {
+            Integer[] arr = data.apply(n);
+            return () -> Sorting.insertionSort(arr.clone());
+        });
     }
 
     private static void benchmarkList(String name, Supplier<MyList<Integer>> factory) {

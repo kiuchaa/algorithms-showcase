@@ -1,26 +1,42 @@
-Gemeten op MacBook Pro M2P, 30 november 2026
+Gemeten op MacBook Pro M2P, 11 december 2026
 
 === LIJSTEN (ms, mediaan van 7 runs) ===
 
 DynamicArrayList
 operatie (n keer)                   n=1k       n=10k      n=100k
-add achteraan                      0.037       0.268       1.053
-add vooraan                        0.077       3.923     431.941
-get(i) voor elke i                 0.029       0.067       0.126
-iterator (for-each)                0.042       0.133       0.204
-remove(0) tot leeg                 0.104       3.906     427.608
+add achteraan                      0.038       0.121       0.625
+add vooraan                        0.074       3.903     427.156
+get(i) voor elke i                 0.030       0.069       0.121
+iterator (for-each)                0.042       0.125       0.181
+remove(0) tot leeg                 0.082       4.011     426.812
 
 DoublyLinkedList
 operatie (n keer)                   n=1k       n=10k      n=100k
-add achteraan                      0.036       0.348       0.737
-add vooraan                        0.034       0.336       0.888
-get(i) voor elke i                 0.532      42.908    4388.405
-iterator (for-each)                0.041       0.407       0.338
-remove(0) tot leeg                 0.073       0.655       1.181
+add achteraan                      0.039       0.339       0.681
+add vooraan                        0.037       0.350       3.402
+get(i) voor elke i                 0.533      42.900    4360.278
+iterator (for-each)                0.041       0.407       0.267
+remove(0) tot leeg                 0.064       0.639       1.062
 
 === BINARY SEARCH (ns per zoekactie) ===
 scenario                                  n=1k       n=10k      n=100k
-binary best case (midden)                    5           4           4
+binary best case (midden)                    4           4           4
 binary worst case (niet gevonden)           10          17          21
-lineair worst case (niet gevonden)         395        3140       29953
-binary op DoublyLinkedList (worst)        1493       17145      174541
+lineair worst case (niet gevonden)         395        3089       29964
+binary op DoublyLinkedList (worst)        1473       18154      173230
+
+=== PRIORITY QUEUE (ms, mediaan van 7 runs) ===
+operatie (n keer)                   n=1k       n=10k      n=100k
+add oplopend (best)                0.041       0.126       0.906
+add aflopend (worst)               0.166       0.580       5.241
+poll alles gelijk (best)           0.097       0.159       1.073
+poll oplopend (worst)              0.243       1.112      11.285
+
+=== SORTEREN (ms, mediaan van 7 runs) ===
+scenario                            n=1k       n=10k      n=100k
+merge al gesorteerd                0.080       1.055       4.561
+insertion al gesorteerd            0.033       0.080       0.165
+merge omgekeerd                    0.073       1.030       4.829
+insertion omgekeerd                0.972      67.005    6590.847
+merge random                       0.066       1.057      13.688
+insertion random                   0.299      35.581    3636.415
