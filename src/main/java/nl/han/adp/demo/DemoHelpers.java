@@ -12,11 +12,18 @@ final class DemoHelpers {
         System.out.println("\n=== " + titel + " ===");
     }
 
+    // 2x opwarmen, dan 5 metingen en de middelste (mediaan): uitschieters tellen niet mee
     static double time(Runnable r) {
         r.run();
-        long start = System.nanoTime();
         r.run();
-        return (System.nanoTime() - start) / 1_000_000.0;
+        double[] metingen = new double[5];
+        for (int i = 0; i < metingen.length; i++) {
+            long start = System.nanoTime();
+            r.run();
+            metingen[i] = (System.nanoTime() - start) / 1_000_000.0;
+        }
+        java.util.Arrays.sort(metingen);
+        return metingen[metingen.length / 2];
     }
 
     static void vergelijk(String naamA, double a, String naamB, double b) {

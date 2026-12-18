@@ -1,12 +1,15 @@
 package nl.han.adp.bench;
 
 import java.util.Arrays;
+import java.util.Random;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import nl.han.adp.lists.DoublyLinkedList;
 import nl.han.adp.lists.DynamicArrayList;
 import nl.han.adp.lists.MyList;
+import nl.han.adp.queue.MyPriorityQueue;
 import nl.han.adp.search.BinarySearch;
+import nl.han.adp.sort.Sorting;
 
 public class Benchmark {
 
@@ -21,6 +24,76 @@ public class Benchmark {
         System.out.println();
         System.out.println("=== BINARY SEARCH (ns per zoekactie) ===");
         benchmarkSearch();
+
+        System.out.println();
+        System.out.println("=== PRIORITY QUEUE (ms, mediaan van " + RUNS + " runs) ===");
+        benchmarkPriorityQueue();
+
+        System.out.println();
+        System.out.println("=== SORTEREN (ms, mediaan van " + RUNS + " runs) ===");
+        benchmarkSort();
+    }
+
+    private static void benchmarkPriorityQueue() {
+        System.out.printf("%-28s%12s%12s%12s%n", "operatie (n keer)", "n=1k", "n=10k", "n=100k");
+
+        // aflopend: elke waarde is een nieuw minimum en komt meteen achteraan, niks schuift
+        row("toevoegen aflopend (best)", n -> () -> {
+            MyPriorityQueue<Integer> pq = new MyPriorityQueue<>();
+            for (int i = n; i > 0; i--) pq.toevoegen(i);
+        });
+        // oplopend: elke waarde is een nieuw maximum, alles schuift een plek op
+        row("toevoegen oplopend (worst)", n -> () -> {
+            MyPriorityQueue<Integer> pq = new MyPriorityQueue<>();
+            for (int i = 0; i < n; i++) pq.toevoegen(i);
+        });
+        // verwijderMinimum pakt altijd het laatste element: O(1)
+        row("toev aflopend + verwMin", n -> () -> {
+            MyPriorityQueue<Integer> pq = new MyPriorityQueue<>();
+            for (int i = n; i > 0; i--) pq.toevoegen(i);
+            while (!pq.isEmpty()) blackhole(pq.verwijderMinimum());
+        });
+        row("toevoegen random", n -> {
+            Random random = new Random(1234);
+            int[] data = new int[n];
+            for (int i = 0; i < n; i++) data[i] = random.nextInt();
+            return () -> {
+                MyPriorityQueue<Integer> pq = new MyPriorityQueue<>();
+                for (int v : data) pq.toevoegen(v);
+            };
+        });
+    }
+
+    private static void benchmarkSort() {
+        System.out.printf("%-28s%12s%12s%12s%n", "scenario", "n=1k", "n=10k", "n=100k");
+        sortRows("al gesorteerd", n -> {
+            Integer[] arr = new Integer[n];
+            for (int i = 0; i < n; i++) arr[i] = i;
+            return arr;
+        });
+        sortRows("omgekeerd", n -> {
+            Integer[] arr = new Integer[n];
+            for (int i = 0; i < n; i++) arr[i] = n - i;
+            return arr;
+        });
+        sortRows("random", n -> {
+            Random random = new Random(1234);
+            Integer[] arr = new Integer[n];
+            for (int i = 0; i < n; i++) arr[i] = random.nextInt();
+            return arr;
+        });
+    }
+
+    // elke run sorteert een verse kopie, anders is alles na de eerste run al gesorteerd
+    private static void sortRows(String scenario, IntFunction<Integer[]> data) {
+        row("merge " + scenario, n -> {
+            Integer[] arr = data.apply(n);
+            return () -> Sorting.mergeSort(arr.clone());
+        });
+        row("insertion " + scenario, n -> {
+            Integer[] arr = data.apply(n);
+            return () -> Sorting.insertionSort(arr.clone());
+        });
     }
 
     private static void benchmarkList(String name, Supplier<MyList<Integer>> factory) {
