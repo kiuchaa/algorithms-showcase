@@ -37,27 +37,30 @@ public class Benchmark {
     private static void benchmarkPriorityQueue() {
         System.out.printf("%-28s%12s%12s%12s%n", "operatie (n keer)", "n=1k", "n=10k", "n=100k");
 
-        // oplopend: nieuwe waarde is nooit kleiner dan de ouder, dus geen sift up
-        row("add oplopend (best)", n -> () -> {
+        // aflopend: elke waarde is een nieuw minimum en komt meteen achteraan, niks schuift
+        row("toevoegen aflopend (best)", n -> () -> {
             MyPriorityQueue<Integer> pq = new MyPriorityQueue<>();
-            for (int i = 0; i < n; i++) pq.add(i);
+            for (int i = n; i > 0; i--) pq.toevoegen(i);
         });
-        // aflopend: elke waarde is een nieuw minimum en stijgt tot de wortel
-        row("add aflopend (worst)", n -> () -> {
+        // oplopend: elke waarde is een nieuw maximum, alles schuift een plek op
+        row("toevoegen oplopend (worst)", n -> () -> {
             MyPriorityQueue<Integer> pq = new MyPriorityQueue<>();
-            for (int i = n; i > 0; i--) pq.add(i);
+            for (int i = 0; i < n; i++) pq.toevoegen(i);
         });
-        // alles gelijk: het laatste element blijft na poll meteen bovenaan staan
-        row("poll alles gelijk (best)", n -> () -> {
+        // verwijderMinimum pakt altijd het laatste element: O(1)
+        row("toev aflopend + verwMin", n -> () -> {
             MyPriorityQueue<Integer> pq = new MyPriorityQueue<>();
-            for (int i = 0; i < n; i++) pq.add(7);
-            while (!pq.isEmpty()) blackhole(pq.poll());
+            for (int i = n; i > 0; i--) pq.toevoegen(i);
+            while (!pq.isEmpty()) blackhole(pq.verwijderMinimum());
         });
-        // oplopend: het laatste element is het grootste en zakt tot onderaan
-        row("poll oplopend (worst)", n -> () -> {
-            MyPriorityQueue<Integer> pq = new MyPriorityQueue<>();
-            for (int i = 0; i < n; i++) pq.add(i);
-            while (!pq.isEmpty()) blackhole(pq.poll());
+        row("toevoegen random", n -> {
+            Random random = new Random(1234);
+            int[] data = new int[n];
+            for (int i = 0; i < n; i++) data[i] = random.nextInt();
+            return () -> {
+                MyPriorityQueue<Integer> pq = new MyPriorityQueue<>();
+                for (int v : data) pq.toevoegen(v);
+            };
         });
     }
 

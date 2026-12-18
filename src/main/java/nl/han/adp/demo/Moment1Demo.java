@@ -17,7 +17,7 @@ public class Moment1Demo {
     public static void main(String[] args) {
 //        demoGenerics();
 //        demoArrayGroei();
-        demoAddVooraan();
+//        demoAddVooraan();
         demoAddInHetMidden();
 //        demoGetOpIndex();
 //        demoBinarySearchStappen();

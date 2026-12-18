@@ -2,41 +2,48 @@ package nl.han.adp.queue;
 
 import java.util.NoSuchElementException;
 
-// binary min-heap in een array: kind van i zit op 2i+1 en 2i+2, ouder op (i-1)/2
+// priority queue als gesorteerde array: van groot naar klein, dus het minimum staat achteraan
+// toevoegen is een stap van insertion sort, verwijderMinimum pakt gewoon het laatste element
+// bij gelijke prioriteit gaat het eerst toegevoegde element voor
 public class MyPriorityQueue<T extends Comparable<T>> {
 
     private static final int DEFAULT_CAPACITY = 10;
 
-    private Object[] heap = new Object[DEFAULT_CAPACITY];
+    private Object[] data = new Object[DEFAULT_CAPACITY];
     private int size;
 
-    public void add(T value) {
+    public void toevoegen(T value) {
         if (value == null) {
-            throw new IllegalArgumentException("null heeft geen prioriteit");
+            throw new IllegalArgumentException("null mag niet");
         }
-        if (size == heap.length) {
-            Object[] groter = new Object[heap.length * 2];
-            System.arraycopy(heap, 0, groter, 0, size);
-            heap = groter;
+        if (size == data.length) {
+            Object[] groter = new Object[data.length * 2];
+            System.arraycopy(data, 0, groter, 0, size);
+            data = groter;
         }
-        heap[size] = value;
-        siftUp(size++);
+        // gelijke waarden schuiven ook op, zo blijft het eerst toegevoegde element achteraan (FIFO)
+        int j = size - 1;
+        while (j >= 0 && get(j).compareTo(value) <= 0) {
+            data[j + 1] = data[j];
+            j--;
+        }
+        data[j + 1] = value;
+        size++;
     }
 
-    public T peek() {
+    // O(1): het minimum staat altijd achteraan
+    public T bekijkMinimum() {
         if (size == 0) {
             throw new NoSuchElementException("Queue is leeg");
         }
-        return get(0);
+        return get(size - 1);
     }
 
-    public T poll() {
-        T min = peek();
-        heap[0] = heap[--size];
-        heap[size] = null;
-        if (size > 0) {
-            siftDown(0);
-        }
+    // O(1): laatste element eraf, er hoeft niks te schuiven
+    public T verwijderMinimum() {
+        T min = bekijkMinimum();
+        size--;
+        data[size] = null;
         return min;
     }
 
@@ -48,54 +55,17 @@ public class MyPriorityQueue<T extends Comparable<T>> {
         return size == 0;
     }
 
-    private void siftUp(int i) {
-        while (i > 0) {
-            int ouder = (i - 1) / 2;
-            if (get(i).compareTo(get(ouder)) >= 0) {
-                return;
-            }
-            swap(i, ouder);
-            i = ouder;
-        }
-    }
-
-    private void siftDown(int i) {
-        while (true) {
-            int kleinste = i;
-            int links = 2 * i + 1;
-            int rechts = links + 1;
-            if (links < size && get(links).compareTo(get(kleinste)) < 0) {
-                kleinste = links;
-            }
-            if (rechts < size && get(rechts).compareTo(get(kleinste)) < 0) {
-                kleinste = rechts;
-            }
-            if (kleinste == i) {
-                return;
-            }
-            swap(i, kleinste);
-            i = kleinste;
-        }
-    }
-
     @SuppressWarnings("unchecked")
     private T get(int i) {
-        return (T) heap[i];
+        return (T) data[i];
     }
 
-    private void swap(int a, int b) {
-        Object tmp = heap[a];
-        heap[a] = heap[b];
-        heap[b] = tmp;
-    }
-
-    // de heap-array zelf, dus niet gesorteerd
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder("[");
         for (int i = 0; i < size; i++) {
             if (i > 0) sb.append(", ");
-            sb.append(heap[i]);
+            sb.append(data[i]);
         }
         return sb.append("]").toString();
     }

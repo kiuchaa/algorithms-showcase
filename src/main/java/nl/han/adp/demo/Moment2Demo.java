@@ -2,8 +2,6 @@ package nl.han.adp.demo;
 
 import java.util.Arrays;
 import java.util.Random;
-import nl.han.adp.lists.DynamicArrayList;
-import nl.han.adp.lists.MyList;
 import nl.han.adp.queue.MyPriorityQueue;
 import nl.han.adp.sort.Sorting;
 
@@ -23,8 +21,8 @@ public class Moment2Demo {
 
     public static void main(String[] args) {
         demoPriorityQueueGenerics();
-        demoHeapOpbouw();
-        demoHeapVsGesorteerdeLijst();
+        demoLijstOpbouw();
+        demoPriorityQueueBestWorst();
         demoMergeSortStappen();
         demoSortBestCase();
         demoSortWorstCase();
@@ -32,56 +30,55 @@ public class Moment2Demo {
     }
 
     private static void demoPriorityQueueGenerics() {
-        kop("1 Priority queue: spoedeisende hulp (1 = meest urgent)");
+        kop("1 Priority queue: spoedeisende hulp (1 = meest urgent, gelijk = wie eerst kwam)");
         MyPriorityQueue<Patient> wachtrij = new MyPriorityQueue<>();
-        wachtrij.add(new Patient("Snijwond", 3));
-        wachtrij.add(new Patient("Hartstilstand", 1));
-        wachtrij.add(new Patient("Verstuikte enkel", 4));
-        wachtrij.add(new Patient("Botbreuk", 2));
+        wachtrij.toevoegen(new Patient("Snijwond", 3));
+        wachtrij.toevoegen(new Patient("Hartstilstand", 1));
+        wachtrij.toevoegen(new Patient("Verstuikte enkel", 4));
+        wachtrij.toevoegen(new Patient("Botbreuk", 2));
+        wachtrij.toevoegen(new Patient("Brandwond", 2));
         while (!wachtrij.isEmpty()) {
-            System.out.println("behandel: " + wachtrij.poll());
+            System.out.println("behandel: " + wachtrij.verwijderMinimum());
         }
     }
 
-    private static void demoHeapOpbouw() {
-        kop("2 Min-heap in een array: ouder van i staat op (i - 1) / 2");
+    private static void demoLijstOpbouw() {
+        kop("2 Gesorteerde lijst: groot -> klein, het minimum staat achteraan");
         MyPriorityQueue<Integer> pq = new MyPriorityQueue<>();
         for (int v : new int[]{5, 3, 8, 1, 9, 2}) {
-            pq.add(v);
-            System.out.printf("add %d  -> heap %s%n", v, pq);
+            pq.toevoegen(v);
+            System.out.printf("toevoegen %d        -> %s%n", v, pq);
         }
         while (!pq.isEmpty()) {
-            int min = pq.poll();
-            System.out.printf("poll %d -> heap %s%n", min, pq);
+            int min = pq.verwijderMinimum();
+            System.out.printf("verwijderMinimum %d -> %s%n", min, pq);
         }
     }
 
-    private static void demoHeapVsGesorteerdeLijst() {
-        int n = 50_000;
-        kop("3 " + n + "x add + " + n + "x poll: heap vs gesorteerde lijst");
-        Random random = new Random(1234);
-        int[] waarden = new int[n];
-        for (int i = 0; i < n; i++) waarden[i] = random.nextInt();
-        double heap = time(() -> {
+    private static void demoPriorityQueueBestWorst() {
+        int n = 20_000;
+        kop("3 Priority queue best vs worst case, n = " + n);
+
+        double addBest = time(() -> {
             MyPriorityQueue<Integer> pq = new MyPriorityQueue<>();
-            for (int v : waarden) pq.add(v);
-            long sum = 0;
-            while (!pq.isEmpty()) sum += pq.poll();
-            sink(sum);
+            for (int i = n; i > 0; i--) pq.toevoegen(i);
         });
-        // add zoekt de plek en schuift de rest op, poll pakt het laatste element
-        double lijst = time(() -> {
-            MyList<Integer> l = new DynamicArrayList<>();
-            for (int v : waarden) {
-                int i = 0;
-                while (i < l.size() && l.get(i) > v) i++;
-                l.add(i, v);
-            }
-            long sum = 0;
-            while (!l.isEmpty()) sum += l.remove(l.size() - 1);
-            sink(sum);
+
+        double addWorst = time(() -> {
+            MyPriorityQueue<Integer> pq = new MyPriorityQueue<>();
+            for (int i = 0; i < n; i++) pq.toevoegen(i);
         });
-        vergelijk("MyPriorityQueue", heap, "gesorteerde lijst", lijst);
+        System.out.println("toevoegen: aflopend (best) vs oplopend (worst)");
+        vergelijk("toevoegen best", addBest, "toevoegen worst", addWorst);
+
+        // verwijderMinimum pakt altijd het laatste element: O(1), wat er ook in zit
+        double del = time(() -> {
+            MyPriorityQueue<Integer> pq = new MyPriorityQueue<>();
+            for (int i = n; i > 0; i--) pq.toevoegen(i);
+            while (!pq.isEmpty()) sink(pq.verwijderMinimum());
+        });
+        System.out.println("\naflopend toevoegen + alles verwijderMinimum (verwijderMinimum is altijd O(1))");
+        vergelijk("toevoegen best", addBest, "+ verwijderMinimum", del);
     }
 
     private static void demoMergeSortStappen() {
